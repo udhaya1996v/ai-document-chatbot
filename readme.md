@@ -108,7 +108,6 @@ ai-document-chatbot/
 │   │   └── textChunker.js
 │   │
 │   ├── uploads/
-│   ├── .env
 │   ├── .gitignore
 │   ├── package.json
 │   ├── package-lock.json
@@ -124,6 +123,7 @@ ai-document-chatbot/
 │   │   └── main.jsx
 │   │
 │   ├── index.html
+│   ├── eslint.config.js
 │   ├── .gitignore
 │   ├── package.json
 │   └── package-lock.json
