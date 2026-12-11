@@ -283,7 +283,7 @@ function App() {
       const uploadedNames = [];
       const uploadedStorageFilenames = [];
       const failedFiles = [];
-
+console.log("Files returned by backend:", data.files);
       // Process each uploaded document separately
       for (const uploadedFile of data.files) {
         try {

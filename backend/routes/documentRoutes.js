@@ -1,4 +1,4 @@
-
+const crypto = require("crypto");
 const express = require("express");
 const multer = require("multer");
 const path = require("path");
@@ -29,9 +29,12 @@ const storage = multer.diskStorage({
         cb(null, path.join(__dirname, "../uploads"));
     },
 
-    filename: (req, file, cb) => {
-        cb(null, Date.now() + path.extname(file.originalname));
-    }
+  filename: (req, file, cb) => {
+    const uniqueName =
+        Date.now() + "-" + crypto.randomUUID() + path.extname(file.originalname);
+
+    cb(null, uniqueName);
+}
 });
 
 // Accept PDF, DOCX and TXT files

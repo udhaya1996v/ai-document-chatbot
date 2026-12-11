@@ -44,7 +44,7 @@ const deleteDocument = async (req, res) => {
         const { filename } = req.params;
 
         // Validate the generated filename
-        if (!/^\d+\.(pdf|docx|txt)$/i.test(filename)) {
+       if (!/^\d+-[0-9a-f-]{36}\.(pdf|docx|txt)$/i.test(filename))  {
             return res.status(400).json({
                 message: "Invalid document filename"
             });
