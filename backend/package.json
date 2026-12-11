@@ -1,0 +1,35 @@
+{
+  "name": "ai-document-chatbot",
+  "version": "1.0.0",
+  "description": "AI-powered document question-answering chatbot using RAG, Gemini, and Pinecone.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "AI",
+    "Chatbot",
+    "RAG",
+    "React",
+    "Node.js",
+    "Gemini",
+    "Pinecone"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/genai": "^3.8.0",
+    "@pinecone-database/pinecone": "^9.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mammoth": "^1.13.1",
+    "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
