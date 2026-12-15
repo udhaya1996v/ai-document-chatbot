@@ -32,17 +32,22 @@ console.log("Upload directory exists:", fs.existsSync(uploadDir));
 // Store uploaded files
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-    cb(null, uploadDir);
-},
+        fs.mkdir(uploadDir, { recursive: true }, (error) => {
+            if (error) {
+                return cb(error);
+            }
 
-  filename: (req, file, cb) => {
-    const uniqueName =
-        Date.now() + "-" + crypto.randomUUID() + path.extname(file.originalname);
+            cb(null, uploadDir);
+        });
+    },
 
-    cb(null, uniqueName);
-}
+    filename: (req, file, cb) => {
+        const uniqueName =
+            Date.now() + "-" + crypto.randomUUID() + path.extname(file.originalname);
+
+        cb(null, uniqueName);
+    }
 });
-
 // Accept PDF, DOCX and TXT files
 const allowedTypes = [
     "application/pdf",
