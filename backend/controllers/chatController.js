@@ -7,6 +7,7 @@ const {
 const { generateAnswer } = require("../utils/gemini");
 
 const chatWithDocument = async (req, res) => {
+    console.log("CHAT CONTROLLER CALLED");
     try {
         const { question, filenames } = req.body;
 
@@ -57,16 +58,30 @@ const chatWithDocument = async (req, res) => {
             results = await searchChunks(question, filenames);
         }
 
-        console.log("Uploaded filenames:", filenames);
-        console.log("Retrieved chunks:", results.length);
+     console.log("Uploaded filenames:", filenames);
+console.log("Retrieved chunks:", results.length);
+console.log(
+    "All retrieved scores:",
+    results.map(item => ({
+        title: item.title,
+        score: item._score
+    }))
+);
+console.log("Sample Pinecone result:", results[0]);
+
 
         // Step 2: Remove duplicate content
-        const uniqueResults = results.filter(
-            (item, index, self) =>
-                index === self.findIndex(
-                    other => other.chunk_text === item.chunk_text
-                )
-        );
+       // Step 2: Filter irrelevant chunks and remove duplicates
+const relevantResults = isSummaryQuestion
+    ? results
+    : results.filter(item => item._score >= 0.20);
+
+const uniqueResults = relevantResults.filter(
+    (item, index, self) =>
+        index === self.findIndex(
+            other => other.chunk_text === item.chunk_text
+        )
+);
 
         // Step 3: Prepare context
         const context = uniqueResults
@@ -79,13 +94,22 @@ const chatWithDocument = async (req, res) => {
         const answer = await generateAnswer(question, context);
 
         // Step 5: Collect source document names
-        const sources = [
-            ...new Set(
-                uniqueResults
-                    .map(item => item.title)
-                    .filter(Boolean)
-            )
-        ];
+       const isUnavailable =
+    /sorry,?\s*this information is not available in the uploaded documents/i
+        .test(answer);
+
+const sources = isUnavailable
+    ? []
+    : [
+        ...new Set(
+            uniqueResults
+                .map(item => item.title)
+                .filter(Boolean)
+        )
+    ];
+    console.log("Answer:", answer);
+console.log("Is unavailable:", isUnavailable);
+console.log("Final sources:", sources);
 
         // Send response
         return res.status(200).json({

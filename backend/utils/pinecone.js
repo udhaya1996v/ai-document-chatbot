@@ -69,6 +69,8 @@ const searchChunks = async (question, filenames, topK = 8) => {
             ]
         });
 
+        console.log("Sample Pinecone result:", results.matches[0]);
+
         return results.matches;
 
     } catch (error) {

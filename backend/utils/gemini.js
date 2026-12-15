@@ -41,12 +41,48 @@ User Question:
 ${question}
 `;
 
-    const response = await ai.models.generateContent({
-        model: "gemini-3.5-flash-lite",
-        contents: prompt
-    });
+    // Retry temporary Gemini errors up to 3 attempts
+    const maxAttempts = 3;
 
-    return response.text;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            console.log(`Gemini API attempt: ${attempt}`);
+
+            const response = await ai.models.generateContent({
+                model: "gemini-3.5-flash-lite",
+                contents: prompt
+            });
+
+            return response.text;
+
+        } catch (error) {
+            const errorStatus = Number(
+    error.status ||
+    error.code ||
+    error.error?.code
+);
+
+            const errorMessage = String(error.message || "");
+
+            const isRetryable =
+                [429, 500, 502, 503, 504].includes(errorStatus) ||
+                /UNAVAILABLE|high demand|overloaded|ECONNRESET|ETIMEDOUT/i.test(errorMessage);
+
+            console.error(`Gemini API attempt ${attempt} failed:`, errorMessage);
+
+            if (!isRetryable || attempt === maxAttempts) {
+                throw error;
+            }
+
+            const delay = attempt * 1000;
+
+            console.log(`Retrying Gemini API in ${delay / 1000} seconds...`);
+
+            await new Promise(resolve =>
+                setTimeout(resolve, delay)
+            );
+        }
+    }
 };
 
 module.exports = { generateAnswer };

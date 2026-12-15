@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-const API_URL = "https://ai-document-chatbot-db9d.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL;
 
 function App() {
   const [files, setFiles] = useState([]);
@@ -27,27 +27,51 @@ function App() {
     "What are the key takeaways?",
   ];
 
-  const [messages, setMessages] = useState(() => {
-    try {
-      const savedMessages = localStorage.getItem("chatMessages");
-      return savedMessages ? JSON.parse(savedMessages) : [];
-    } catch (error) {
-      console.error("Error loading chat:", error);
-      return [];
-    }
-  });
+  
+const [messages, setMessages] = useState(() => {
+  try {
+    const savedMessages = JSON.parse(
+      localStorage.getItem("chatMessages") || "[]"
+    );
 
-  const latestMessageRef = useRef(null);
+    // Detect a question that was waiting for an AI response
+    if (
+      savedMessages.length > 0 &&
+      savedMessages[savedMessages.length - 1].type === "user"
+    ) {
+      savedMessages.push({
+        type: "bot",
+        text: "Your previous request was interrupted by a page refresh. Please ask the question again.",
+        time: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      });
+    }
+
+    return savedMessages;
+  } catch (error) {
+    console.error("Error loading chat:", error);
+    return [];
+  }
+});
+
+
+ const chatMessagesRef = useRef(null);
   const fileInputRef = useRef(null);
   const questionSectionRef = useRef(null);
 
   // Scroll to the latest chat message
-  useEffect(() => {
-    latestMessageRef.current?.scrollIntoView({
+ useEffect(() => {
+  const chatBox = chatMessagesRef.current;
+
+  if (chatBox) {
+    chatBox.scrollTo({
+      top: chatBox.scrollHeight,
       behavior: "smooth",
-      block: "end",
     });
-  }, [messages, chatLoading]);
+  }
+}, [messages, chatLoading]);
 
   // Save chat messages in browser storage
   useEffect(() => {
@@ -122,7 +146,23 @@ function App() {
 
   // Validate and add selected documents
   const addSelectedFiles = async (selectedFiles) => {
-    if (validatingFiles) return;
+  if (validatingFiles) return;
+
+  // Allow only PDF, DOCX and TXT files
+  const allowedExtensions = [".pdf", ".docx", ".txt"];
+
+  const invalidFiles = selectedFiles.filter((file) => {
+    const extension = file.name
+      .slice(file.name.lastIndexOf("."))
+      .toLowerCase();
+
+    return !allowedExtensions.includes(extension);
+  });
+
+  if (invalidFiles.length > 0) {
+    toast.error("Only PDF, DOCX and TXT files are allowed.");
+    return;
+  }
 
     const newFiles = [];
     let hasDuplicate = false;
@@ -322,12 +362,10 @@ console.log("Files returned by backend:", data.files);
       // Remove processed and rejected files from selection
       setFiles([]);
 
-      if (uploadedNames.length > 0) {
-        setMessages([]);
-
-        toast.success(
-          `${uploadedNames.length} document(s) uploaded successfully!`,
-        );
+     if (uploadedNames.length > 0) {
+  toast.success(
+    `${uploadedNames.length} document(s) uploaded successfully!`,
+  );
 
         setTimeout(() => {
           questionSectionRef.current?.scrollIntoView({
@@ -369,17 +407,24 @@ console.log("Files returned by backend:", data.files);
 
     const currentQuestion = question;
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        type: "user",
-        text: currentQuestion,
-        time: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      },
-    ]);
+   
+const userMessage = {
+  type: "user",
+  text: currentQuestion,
+  time: new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  }),
+};
+
+const updatedMessages = [...messages, userMessage];
+
+localStorage.setItem(
+  "chatMessages",
+  JSON.stringify(updatedMessages)
+);
+
+setMessages(updatedMessages);
 
     setQuestion("");
 
@@ -653,6 +698,7 @@ console.log("Files returned by backend:", data.files);
 
           {/* Messages */}
           <div
+            ref={chatMessagesRef}
             className="flex min-h-80 max-h-[500px] flex-col gap-5 overflow-y-auto bg-gradient-to-br from-blue-50 to-indigo-100 p-5 md:p-7"
           >
             {messages.length === 0 && (
@@ -734,7 +780,7 @@ console.log("Files returned by backend:", data.files);
                 </div>
               </div>
             )}
-            <div ref={latestMessageRef} />
+         
           </div>
 
           {/* Suggested Questions */}
