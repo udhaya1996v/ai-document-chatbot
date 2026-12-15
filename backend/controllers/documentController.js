@@ -39,12 +39,13 @@ const uploadDocument = (req, res) => {
 };
 
 // Permanently delete a document
+
 const deleteDocument = async (req, res) => {
     try {
         const { filename } = req.params;
 
         // Validate the generated filename
-       if (!/^\d+-[0-9a-f-]{36}\.(pdf|docx|txt)$/i.test(filename))  {
+        if (!/^\d+-[0-9a-f-]{36}\.(pdf|docx|txt)$/i.test(filename)) {
             return res.status(400).json({
                 message: "Invalid document filename"
             });
@@ -56,14 +57,19 @@ const deleteDocument = async (req, res) => {
             filename
         );
 
-        // Check that the original file exists
-        await fs.access(filePath);
-
         // Delete matching chunks from Pinecone
         await deleteDocumentChunks(filename);
 
-        // Delete the original uploaded file
-        await fs.unlink(filePath);
+        // Delete original file if it exists
+        try {
+            await fs.unlink(filePath);
+        } catch (error) {
+            if (error.code !== "ENOENT") {
+                throw error;
+            }
+
+            console.log("File already missing from storage:", filename);
+        }
 
         return res.status(200).json({
             message: "Document deleted successfully",

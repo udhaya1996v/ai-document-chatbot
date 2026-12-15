@@ -3,6 +3,8 @@ import { useState, useRef, useEffect } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+const API_URL = "https://ai-document-chatbot-db9d.onrender.com";
+
 function App() {
   const [files, setFiles] = useState([]);
   // Restore uploaded document names after refresh
@@ -92,7 +94,7 @@ function App() {
       setDeletingFilename(filename);
 
       const response = await fetch(
-        `http://localhost:5001/api/documents/${encodeURIComponent(filename)}`,
+          `${API_URL}/api/documents/${encodeURIComponent(filename)}`,
         {
           method: "DELETE",
         },
@@ -174,7 +176,7 @@ function App() {
       setValidatingFiles(true);
 
       const response = await fetch(
-        "http://localhost:5001/api/documents/validate",
+       `${API_URL}/api/documents/validate`,
         {
           method: "POST",
           body: formData,
@@ -267,7 +269,7 @@ function App() {
       setLoading(true);
 
       const response = await fetch(
-        "http://localhost:5001/api/documents/upload",
+     `${API_URL}/api/documents/upload`,
         {
           method: "POST",
           body: formData,
@@ -288,7 +290,7 @@ console.log("Files returned by backend:", data.files);
       for (const uploadedFile of data.files) {
         try {
           const extractResponse = await fetch(
-            `http://localhost:5001/api/documents/extract/${encodeURIComponent(uploadedFile.filename)}?originalName=${encodeURIComponent(uploadedFile.originalName)}`,
+          `${API_URL}/api/documents/extract/${encodeURIComponent(uploadedFile.filename)}?originalName=${encodeURIComponent(uploadedFile.originalName)}`
           );
 
           const extractData = await extractResponse.json();
@@ -384,7 +386,7 @@ console.log("Files returned by backend:", data.files);
     try {
       setChatLoading(true);
 
-      const response = await fetch("http://localhost:5001/api/documents/chat", {
+      const response = await fetch(`${API_URL}/api/documents/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

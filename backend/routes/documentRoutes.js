@@ -1,3 +1,4 @@
+const fs = require("fs");
 const crypto = require("crypto");
 const express = require("express");
 const multer = require("multer");
@@ -22,12 +23,17 @@ const {
 } = require("../controllers/documentController");
 
 const router = express.Router();
+const uploadDir = path.join(__dirname, "../uploads");
 
+// Create uploads folder if it does not exist
+fs.mkdirSync(uploadDir, { recursive: true });
+console.log("Upload directory:", uploadDir);
+console.log("Upload directory exists:", fs.existsSync(uploadDir));
 // Store uploaded files
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, path.join(__dirname, "../uploads"));
-    },
+    cb(null, uploadDir);
+},
 
   filename: (req, file, cb) => {
     const uniqueName =
